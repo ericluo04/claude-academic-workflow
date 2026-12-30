@@ -241,8 +241,8 @@ condition in references/details.md, section "Differenced RD", holds and the pre-
 no jump. Name the assumption in the methods paragraph. Without panel data, or when a condition
 fails, the choice is the bounds or walking away.
 
-When a null matters, report minimum detectable effects (rdpower), never ex-post power from the
-observed effect.
+When a null matters, report minimum detectable effects (template, section 7), never ex-post power
+from the observed effect.
 
 ## The live dispute, carried honestly
 

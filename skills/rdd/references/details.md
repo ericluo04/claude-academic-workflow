@@ -172,10 +172,12 @@ before the qualifying window, never from the qualifying window itself.
 
 ## Power and MDE
 
-Ex-post power from observed effects is unreliable. For nulls that matter, report minimum
-detectable effects (rdpower: rdmde() for the MDE; rdpow is the Stata name). For ex-ante
-design (choosing which threshold experiment to run), rdsampsi gives the required N near the
-cutoff.
+Ex-post power from observed effects is unreliable. For nulls that matter, report the minimum
+detectable effect of the default estimate: (qnorm(.975) + qnorm(.8)) times its standard error, for 80
+percent power in a two-sided 5 percent test. Do not use rdmde() with h and b set, because its solver
+in rdpower 3.0 can loop forever. Without them it describes the local linear test and understates the
+MDE of the default estimate. For ex-ante design (choosing which threshold experiment to run),
+rdsampsi gives the required N near the cutoff. rdpow is the Stata name of rdpower.
 
 ## Canonical cases and what each teaches
 
