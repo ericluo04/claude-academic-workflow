@@ -1,11 +1,11 @@
 ---
 name: replication-package
-description: Assemble a journal-ready replication archive for a quantitative-marketing paper, scanning for secrets, PII, and absolute local paths before the zip is built. TRIGGER on "/replication-package", "build a replication package", "data availability statement", "zip up the code and data for submission", a data-editor email asking what to send, or any "gather everything a replicator would need" request.
+description: Assemble a journal-ready replication archive for a quantitative-marketing paper, scanning for secrets, PII, and absolute local paths and re-running the package to check every reported number and figure before the zip is built. TRIGGER on "/replication-package", "build a replication package", "check that every number reproduces", "data availability statement", "zip up the code and data for submission", a data-editor email asking what to send, or any "gather everything a replicator would need" request.
 ---
 
 # Replication package
 
-Build one sanitized zip a data editor can accept without follow-up. The archive is assembled from files that already exist. Nothing here re-runs the analysis or verifies that the numbers in the paper match the code; if that is what the user wants, say so and stop.
+Build one sanitized zip a data editor can accept without follow-up. The archive is assembled from files that already exist. Before the zip is built, step 8 re-runs the staged package and checks every number and figure in the paper against its output. Run the skill once the paper is written and its numbers are final.
 
 ## Discovery (no config file)
 
@@ -104,6 +104,7 @@ Stage `<slug>_replication_<YYYYMMDD>/` and zip that single directory. This layou
     ├── exhibit_map.md     # table/figure -> script -> line -> output file
     ├── manifest.json      # every file with size and sha256
     ├── git_hash.txt
+    ├── reproduction_report.md  # printed value vs re-run value, from step 8
     └── checklist.md
 ```
 
@@ -342,7 +343,28 @@ PY
 
 `meta/checklist.md`: the template below, ticked against what was actually produced.
 
-### 8. Zip
+### 8. Reproduce every number and figure
+
+The question is whether a replicator who has only this package gets the numbers in the paper.
+
+1. List every reported result in the main text, the appendix, and the web appendix: each table cell, each figure, and each in-text number that comes from the data (sample sizes, means, estimates, p-values, percentages). Skip citations, dates, and design constants. Give each one its location and its printed value.
+2. Copy the staged package to a scratch directory, move its `output/` aside as the shipped output, and leave an empty `output/`. Run the master script from the package root with only the shipped code and data. A script that reaches outside the package is a finding.
+3. When a step cannot be re-run here (GPU training, a paid API, restricted data, days of compute), start from the shipped intermediate file that the step produces. Record the step as "not re-run" with the reason. If no intermediate file ships, that is a finding. Cluster jobs follow the user's cluster rules.
+4. Compare each printed value with the re-run value at the paper's rounding. For a figure, compare the plotted data when the script saves it, and otherwise view the two images side by side. For a step with random numbers, use the shipped seed, and report any difference with its size.
+5. Test the comparison itself: change one value in a scratch copy of the list, and confirm that the comparison flags it.
+6. Compare the paper's methods text with the code that produced the results: the sample, the exclusions, the variable definitions, the model, and what each test tests. Quote each sentence that the code contradicts. This is a critic's job, so give it to a separate critic agent.
+
+Write `meta/reproduction_report.md` with one row per result:
+
+| Location | Printed | Re-run | Script and line | Status |
+| --- | --- | --- | --- | --- |
+| Table 3, row 2, col 1 | 0.041 | 0.041 | `code/03_estimate.R:214` | match |
+| Section 4.2, sample size | 329 | 328 | `code/01_clean.R:88` | MISMATCH |
+| Figure 2 | | | `code/02_train.py:40` | not re-run (GPU training), drawn from the shipped file |
+
+The statuses are match, mismatch, not re-run, and no source. A mismatch or a result with no source stops the zip until the user decides. Never edit the paper, the code, or a value to make a row match. Report the counts by status, and never call the package reproducible while a row is open. Put the logs from this run in `logs/`, scan the logs and the report again with step 3, then regenerate `meta/manifest.json` and tick `meta/checklist.md`, because step 7 wrote them before this step ran.
+
+### 9. Zip
 
 `$DEST_ABS` is the absolute destination resolved by the check in "Staging and archive destination", re-checked against the Overleaf rule immediately before the write. The zip runs after a `cd`, so a relative `$DEST` would resolve against the staging parent; use the absolute form.
 
@@ -355,7 +377,9 @@ cd "$(dirname "$STAGE")" && zip -r -X \
 
 `-X` drops macOS resource forks and uid/gid, which otherwise make the archive look strange to a Linux data editor. The conflicted-copy exclusion matters because these projects live in Dropbox. Verify with `unzip -l` and report the size; warn above 200 MB, and mention the Dropbox upload when the destination is inside a synced folder.
 
-### 9. Report
+### 10. Report
+
+Open with the reproduction counts from step 8 and every row that is not a match. Then:
 
 1. Absolute path to the zip in the destination the user named, file count, total size, and whether that destination syncs.
 2. Safety scan findings, with file and line, secrets separate from personal data, and "must remove" separate from "your call". Name every open-text column that was sampled and every one that still needs reading. The user reads this before shipping.
@@ -461,6 +485,8 @@ Environment
 
 Reproducibility and metadata
 - [ ] Exhibit map complete, no UNMAPPED rows
+- [ ] Every reported number and figure checked against a re-run, no open mismatch, steps not re-run listed with reasons
+- [ ] Methods text compared with the code
 - [ ] Log files from the cleaning run and the analysis run
 - [ ] README complete, git hash recorded, manifest with sha256
 - [ ] One zip, under the target journal's size cap
@@ -482,4 +508,4 @@ Reproducibility and metadata
 
 ## Out of scope
 
-Does not submit or upload anywhere, does not push to GitHub, does not edit the manuscript or the `.bib`, does not run the analysis to check that outputs reproduce, does not generate new tables or figures, and does not modify the source tree. All sanitization happens on copies in the staging directory.
+Does not submit or upload anywhere, does not push to GitHub, does not edit the manuscript or the `.bib`, does not correct a number that fails to reproduce, does not generate new tables or figures, and does not modify the source tree. All sanitization happens on copies in the staging directory.
