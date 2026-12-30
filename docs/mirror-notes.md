@@ -26,8 +26,8 @@ re-deriving them, and so a reader can tell an adaptation from an oversight.
    published here.
 8. Skills route only to skills this repository ships. A passage that handed work to a private
    skill is rewritten to say what to do instead of naming a skill the reader does not have.
-9. No skill directory is added that is not already here. Files inside an existing skill may be
-   added.
+9. No skill directory is added that is not already here, unless the author says so. Files inside
+   an existing skill may be added. The author approved `visual-deslop` on 2026-12-30.
 10. A named model version becomes "a model". The private files pin rules to the model the author
    runs, and a reader on a different model needs the rule without the attribution. Since
    2026-11-17 the private plagiarism rule names no model either, so no public file carries an
@@ -61,6 +61,13 @@ private skill names a specific school's site theme and shield.
 
 The prose-tell list in `review-paper`. The private skill points at the Voice section of the
 private `CLAUDE.md`; the public copy inlines the list of constructions to flag.
+
+The user's choices in `visual-deslop`. The private skill lists the author's own recorded design
+choices, each tied to the site where it was made. The public copy turns them into defaults to
+keep when the user has said nothing, and asks the reader to record their own. Its `slides.md`
+describes what the Editorial and Dark lab themes draw and takes its size limit from the two
+example decks. It reads a PDF with `pdftoppm` and names no writing hook. `measure.mjs` is
+identical on both sides.
 
 Skills not published. The private tree also holds skills that are not published here, email
 drafting among them.

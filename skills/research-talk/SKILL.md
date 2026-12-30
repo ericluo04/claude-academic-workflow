@@ -62,6 +62,9 @@ The head of `editorial.scss` documents every class. The deck at
 - `style/house.md`: the author's own values (author line, contact line, button
   diction, density).
 - `assets/editorial-template.qmd`: copy it to start a deck.
+- `~/.claude/skills/visual-deslop/references/slides.md`: the looks that make a
+  deck seem AI-generated. Read it before the first slide body, and check the
+  screenshots against it before you hand the deck over.
 
 ## Before drafting anything
 

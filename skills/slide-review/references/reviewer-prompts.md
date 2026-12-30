@@ -12,7 +12,7 @@ proposing a change to any of them has produced a false finding.
 ## Layout
 
 
-All PNGs, plus `fit.json` from stage 3 and `probe.json` from stage 4.
+All PNGs, plus `fit.json` from stage 3, and `probe.json` and `deslop.txt` from stage 4.
 
 > You are auditing a reveal.js deck for whether a seated audience can actually see it. Read every PNG
 > listed. The logical canvas and the scale are the values stage 2 printed (1050x700 at scale 2.0 at the Quarto default, 1280x720 on the
@@ -37,6 +37,10 @@ All PNGs, plus `fit.json` from stage 3 and `probe.json` from stage 4.
 > How much text a slide carries is the argument and pedagogy reviewers' call under the density rules
 > in `style/house.md`, so leave that judgment to them. Crowding is yours where it is geometric: items with no
 > separation between them, a block running into the slide margin.
+>
+> Then read `~/.claude/skills/visual-deslop/references/slides.md` and check every PNG against its list of
+> looks that make a deck seem AI-generated. `deslop.txt` has the counts. Report only what the author put
+> on a slide, never what the theme draws, and rate each one MINOR.
 >
 > Before ruling on a candidate defect, crop that region out of the full-resolution PNG and look at the
 > enlarged crop. One crop per suspect region, written beside the screenshot it came from:

@@ -6,7 +6,7 @@ Everything here was extracted from one researcher's working configuration, so th
 
 - Claude Code.
 - Quarto 1.10 or newer, for the slide skills.
-- Node 22 or newer, for the two deck gates (`deck-check.mjs`, `stage-check.mjs`; they use node's built-in WebSocket, no npm install).
+- Node 22 or newer, for the two deck gates (`deck-check.mjs`, `stage-check.mjs`) and `visual-deslop`'s `measure.mjs` (they use node's built-in WebSocket, no npm install).
 - A TeX distribution (MacTeX or TeX Live) with `latexmk`, for `compile-latex`; ghostscript for rasterizing the figures its `--figures` pass reviews.
 - `uv`, for the self-contained Python helpers (`paper.py` and the `pdfread.py` PDF helper run via `uv run` shebangs).
 - R 4.1 or newer. The `synthetic-control` script template uses the native pipe (`|>`), which older R does not parse. Add ggplot2 and knitr if you render the example decks (their figures are R chunks run through the knitr engine).
