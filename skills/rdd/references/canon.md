@@ -15,7 +15,8 @@ Annual Review of Economics 14: 821-851. Key: `cattaneo2022rdd`.
   are discouraged outright; global polynomials are visualization only (Gelman-Imbens); fuzzy RD
   is local IV with a complier estimand; covariates are precision-only; discrete scores route to
   local randomization, with mass points as the effective sample size; density test (CJM) plus
-  exact binomial count as complements; extrapolation needs added assumptions; ex-post power is
+  exact binomial count as complements (the discrete-score routing is superseded 2026-12-30 by the
+  five-value rule in details.md); extrapolation needs added assumptions; ex-post power is
   unreliable, report MDEs.
 - Binds when: any RD analysis; framework choice; every prohibition above.
 - Implement: the rdpackages suite (rdrobust, rddensity, rdlocrand, rdpower, rdmulti);
@@ -31,14 +32,15 @@ Statistics in Medicine 42(24): 4484-4513. Key: `cattaneo2023guide`.
   anatomy.
 - Settles: the ordered empirical workflow (qualitative account, plots, both frameworks,
   falsification, fuzzy diagnostics) with exact code in R/Stata/Python; the roughly-30-distinct-
-  values discreteness rule; window-selection mechanics (10 per side minimum, loose p < 0.15
-  threshold, no multiplicity correction); first stage tested inside the bandwidth, never
-  full-sample (F 698 valid vs F 1.51 failed); fuzzy-ratio balance; per-check bandwidth
-  conventions (fresh per covariate for balance, original for donut, one-sided placebo cutoffs);
-  the two red flags (off-cutoff take-up jumps, smallest-window imbalance in a covariate that
-  affects the outcome) and the refusal to estimate when a design fails.
+  values discreteness rule (superseded 2026-12-30); window-selection mechanics (10 per side minimum,
+  loose p < 0.15 threshold, no multiplicity correction); first stage tested inside the bandwidth,
+  never full-sample (F 698 valid vs F 1.51 failed); fuzzy-ratio balance; per-check bandwidth
+  conventions (fresh per covariate for balance, original for donut, superseded 2026-12-30, one-sided
+  placebo cutoffs); the two red flags (off-cutoff take-up jumps, smallest-window imbalance in a
+  covariate that affects the outcome) and the refusal to estimate when a design fails.
 - Binds when: executing any RD; every fuzzy design; deciding whether to walk away.
-- Implement: the verbatim R workflow block (reproduced in scripts/rdd_template.R); replication
+- Implement: the R workflow block (adapted in scripts/rdd_template.R, which departs from it on the
+  estimator and the donut); replication
   at rdpackages.github.io.
 - Quote: "a weak IV test that uses all observations is likely to overstate the strength of the
   instrument"; the failed application "does not pass basic RD validation/diagnostic tests, and
@@ -50,21 +52,26 @@ NBER Working Paper 36203, "Doing Regression Discontinuity Designs". Key: `abadie
 2026-12-30. Version read: the December 2026 working paper, a draft chapter for a Princeton
 University Press book. It has not been peer-reviewed.
 
-- Role: the applied econometrics treatment of the cases the two sources above cover briefly.
-- Settles: the score controls must be interacted whenever treatment is (pp. 13-16, appendix
-  pp. 52-54); a discrete score gets a manipulation test built for discrete scores (p. 19); stacked
-  cutoffs each get their own controls (pp. 30-31); several scores are handled with a local
-  propensity score (pp. 32-42); covariate-based extrapolation comes with a test (pp. 46-50).
-- Binds when: subgroup effects; a discrete score; tiered or multi-score rules; any claim away from
-  the cutoff.
-- Departures: the skill does not adopt five of its positions. (1) It prefers a local quadratic at
-  the linear-fit bandwidth (p. 8); the skill keeps p = 1 with RBC and runs the quadratic as a
-  check. (2) It differences the outcome when manipulation is stable over time (pp. 24-25); the
-  skill keeps the refusal rule and describes differencing as a separate design. (3) It widens the
-  donut bandwidth by the donut radius (p. 26); the skill keeps the original bandwidth. (4) It
-  treats heaping as usually less serious than manipulation (p. 23); the skill still runs the
-  donut, because heaping biased the birth-weight estimates. (5) It discounts worst-case intervals
-  for a discrete score (p. 29); the skill recommends honest intervals there.
+- Role: the current how-to guide by leading econometricians. Where it conflicts with an older rule
+  here, its rule wins unless the published evidence against it is overwhelming.
+- Settles: the default estimate is a local quadratic at the linear-fit bandwidth (p. 8, footnote 4,
+  p. 10); the score controls must be interacted whenever treatment is (pp. 13-16, appendix
+  pp. 52-54); a discrete score gets a manipulation test built for discrete scores (p. 19); heaping
+  is usually less serious than manipulation (p. 23); a differenced RD can follow a manipulation
+  failure (pp. 24-25); a donut widens the bandwidth by its radius (p. 26); a discrete score is shown
+  with several polynomial orders (pp. 27-29); stacked cutoffs each get their own controls
+  (pp. 30-31); several scores are handled with a local propensity score (pp. 32-42);
+  covariate-based extrapolation comes with a test (pp. 46-50).
+- Binds when: any RD analysis.
+- Conditions the skill adds, from the evidence check of 2026-12-30: the differenced RD runs only
+  under the listed conditions; heaped units are compared with the others before heaping is
+  dismissed; the discrete-score practice needs at least five distinct values per side inside the
+  bandwidth. Details and sources are in details.md.
+- Two departures the skill keeps: the triangular kernel and rddensity, where the paper's applications
+  use a uniform kernel and the McCrary test.
+- One claim not carried over: page 8 says that the quadratic gives narrower intervals. At the
+  linear-fit bandwidth they are longer (Calonico, Cattaneo, and Titiunik 2014, Table I; Calonico,
+  Cattaneo, and Farrell 2020, Table 2).
 - Evidence: worked reanalyses, cited theory, and one short derivation in the appendix. It has no
   simulations.
 - Implement: no package or code ships with it. Calls are in scripts/rdd_template.R and
@@ -72,13 +79,13 @@ University Press book. It has not been peer-reviewed.
 
 ## Named dispute the skill carries
 
-Robust bias-corrected inference (this canon) vs honest uniform-in-bias inference
-(Armstrong-Kolesar; Imbens-Wager; package RDHonest). The canon's critique: a data-driven
-smoothness constant destroys the uniformity, and a manual one is hand-picking the bandwidth by
-another name. RDHonest's data-driven routes are RDSmoothnessBound() and the rule-of-thumb M
-used when M is omitted. Default RBC; offer RDHonest alongside on request with the M choice
-defended in text. The honest school's fuzzy method is Noack and Rothe 2024 (below). Presented
-as live, not settled.
+Robust bias-corrected inference (this canon) vs honest uniform-in-bias inference (Armstrong-Kolesar;
+Imbens-Wager; package RDHonest). The canon's critique: a data-driven smoothness constant destroys
+the uniformity, and a manual one is hand-picking the bandwidth by another name. RDHonest's
+data-driven routes are RDSmoothnessBound() and the rule-of-thumb M used when M is omitted. Default
+RBC, as the local quadratic at the linear-fit bandwidth; offer RDHonest alongside on request with
+the M choice defended in text. The honest school's fuzzy method is Noack and Rothe 2024 (below).
+Presented as live, not settled.
 
 ## Primary papers cited through the canon
 
@@ -136,6 +143,22 @@ these three papers:
   ignorability of the score.
 - Abdulkadiroglu, Angrist, Narita, and Pathak 2022 (`abdulkadiroglu2022breaking`): the theory
   behind the local propensity score.
+
+Added 2026-12-30 from the check of evidence against Abadie et al. (2026). None of these overturns a
+recommendation:
+- Hyytinen, Merilainen, Saarimaa, Toivanen, and Tukiainen 2018 (`hyytinen2018when`): RD estimates
+  against an experimental benchmark. Supports the quadratic at the linear-fit bandwidth.
+- Noack and Rothe 2023 (`noack2023donut`), arXiv 2308.14464, version 2: the MSE-optimal bandwidth
+  rises with the donut radius. Preprint.
+- Almond, Doyle, Kowalski, and Williams 2011 (`almond2011reply`): the reply on heaping at 1,500 g.
+- Grembi, Nannicini, and Troiano 2016 (`grembi2016fiscal`): the difference-in-discontinuities
+  design, for a second policy at the same cutoff.
+- Butts 2023 (`butts2023geographic`): an RD on the first difference identifies the effect under
+  sorting that is constant over time, for geographic borders.
+- Picchetti, Pinto, and Shinoki 2024 (`picchetti2024difference`), arXiv 2405.18531: tests of equal
+  pre-period jumps. Preprint.
+- Leventer and Nevo 2024 (`leventer2024correcting`), arXiv 2408.05847: composition bias when the
+  score changes over time. Preprint.
 
 The recognition table's canonical cases and their keys are in details.md, section "Canonical
 cases and what each teaches".
