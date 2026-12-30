@@ -400,7 +400,7 @@ The rubric is the hard part, not the sampling. Two graders disagreeing on 8% of
 items puts a floor under how small your interval can honestly get. Where the
 features being graded come from is a live question [@grewal2021Marketing;
 @feng2023Marketing], and so is whether a model can propose the hypothesis as well
-as test it [@ludwig2024Machine; @banker2024Machineassisted].
+as test it [@banker2024Machineassisted].
 :::
 
 ## Check yourself {#check}

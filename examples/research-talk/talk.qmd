@@ -507,8 +507,7 @@ move the classified share, but not the estimate.
 No listing in the 2015--2018 pre-period crosses the three-day rule for more than two
 consecutive weeks. Imputing the level a listing would have been assigned under an
 unobserved rule follows @bradlow2004LearningBased; richer platform data would allow the
-approach of @gabel2024Market or the features surveyed in @grewal2021Marketing, and letting
-a model propose the rule is the case @ludwig2024Machine make.
+approach of @gabel2024Market or the features surveyed in @grewal2021Marketing.
 :::
 
 []{.jump-back}
