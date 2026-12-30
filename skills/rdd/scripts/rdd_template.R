@@ -1,6 +1,7 @@
 # RDD analysis template. Sections 1-7 ran end to end on simulated data on 2026-10-08 under
 # R 4.6.1, rdrobust 4.1.1, rddensity 3.0, rdlocrand 3.0, and rdpower 3.0 (section 8, the only
-# rdmulti section, is commented out and was not run). Version pins, release dates, and the API
+# rdmulti section, is commented out and was not run). The raw bin-means plot in section 1 and
+# fit_q in section 2 were added and run under the same versions on 2026-12-30. Version pins, release dates, and the API
 # traps older tutorials get wrong live in the package index, references/details.md.
 # Suite home: rdpackages.github.io. Adapt the CONFIG block and run section by section.
 # Do NOT trust rdrr.io for these packages (stale 2023 builds).
@@ -23,6 +24,11 @@ set.seed(94305)
 library(rdrobust); library(rddensity); library(rdlocrand); library(rdpower)
 
 ## ---- 1. Anatomy first ------------------------------------------------------
+# Raw bin means first, with no fitted line: a fitted curve can suggest a break that is not
+# there (Abadie, Angrist, Frandsen, and Pischke 2026, p. 5). "qs" gives quantile-spaced bins.
+raw <- rdplot(y, x, c = CUT, binselect = "qs", hide = TRUE)$vars_bins
+plot(raw$rdplot_mean_x, raw$rdplot_mean_y, xlab = "score", ylab = "outcome, bin means")
+abline(v = CUT, lty = 2)
 # Global p=4 fit is for VISUALIZATION ONLY, never estimation.
 rdplot(y, x, c = CUT)
 # Fuzzy pre-check: take-up against the score. Jumps AWAY from the official cutoff
@@ -57,6 +63,13 @@ fit_cov <- rdrobust(y, x, c = CUT, covs = Z)
 # Robustness variants: p = 2, uniform kernel, CE-optimal bandwidth:
 fit_p2 <- rdrobust(y, x, c = CUT, p = 2)
 fit_ce <- rdrobust(y, x, c = CUT, bwselect = "cerrd")
+# Named check from Abadie et al. (2026, p. 8, and footnote 4 on p. 10): local quadratic at the
+# bandwidth that is MSE-optimal for the LINEAR fit. Read the Conventional row. fit_p2 above selects
+# its own bandwidth, so it is a different estimator. They use a uniform kernel in the enlistment
+# and scholarship applications (pp. 17, 28, 36); this keeps the triangular default so that only
+# the polynomial order changes against `fit`.
+fit_q <- rdrobust(y, x, c = CUT, p = 2, h = fit$bws["h", ])
+summary(fit_q, all = TRUE)
 
 ## ---- 3. Fuzzy estimation and diagnostics -----------------------------------
 fzy <- rdrobust(y, x, c = CUT, fuzzy = d)

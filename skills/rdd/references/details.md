@@ -19,6 +19,7 @@ not load rdmulti, since its section 8 is commented out.
 | RDHonest | 1.0.2 (2026-09-15) | RDHonest (sharp and fuzzy honest intervals), RDHonestBME (discrete scores), RDSmoothnessBound | M is the bound on the second derivative; RDSmoothnessBound() estimates a lower bound on it, and RDHonest() uses a rule-of-thumb M when M is omitted (MROT, confirmed in the 1.0.2 CRAN source). The canon's critique aims at these data-driven routes. RDHonestBME implements Kolesar-Rothe 2018 for a discrete score: sharp RD, uniform kernel, bounded misspecification error class |
 | rdhte | 0.2.0 (2026-05-26) | rdhte: conditional (subgroup) RD effects | fully interacted local linear RD with robust bias-corrected inference for heterogeneity and group-difference tests (Calonico, Cattaneo, Farrell, Palomba, Titiunik) |
 | rd2d | 1.0.0 (2026-05-28) | rd2d: boundary (geographic) RD | estimation and uniform inference along a two-dimensional boundary (Cattaneo, Titiunik, Yu) |
+| rddisttest | not on CRAN; GitHub brighamfrandsen/rddisttest, 0.1.0 | rddisttest(RV, C, K = 0): Frandsen's (2017) manipulation test for a discrete score | last pushed July 2020; source read 2026-12-30, not run by us; K bounds the curvature of the score's distribution |
 
 A footnote in Cunningham, The Mixtape, online ch. 6 (section and footnote number
 unconfirmed) sends R users to cran.r-project.org/web/packages/rdd, which is the old orphaned
@@ -40,11 +41,12 @@ our addition and should be labeled as such.
 | Qualitative manipulation account | written before estimation | design suspect regardless of tests |
 | Density test (rddensity, RBC) | own bandwidth; show the plot | sorting (strategic or administrative); explain it, report manipulation-robust bounds (Gerard, Rokkanen, Rothe 2020; R code at github.com/francoisgerard/rdbounds, not on CRAN), or walk away |
 | Binomial count test | small windows; constant assignment probability must be sensible, so keep the window narrow (a trending density fails it mechanically) | same as density; works for discrete scores |
+| Discrete-score manipulation test (Frandsen 2017) | discrete scores; asks whether the count at the cutoff is about one third of the total count at the cutoff and its two neighboring values (Abadie et al. 2026, p. 19, footnote 9) | same as density; also run it by subgroup. In their union-election example, elections under Republican boards give p = 0.004 (McCrary) and 0.034 (Frandsen), while all elections pooled give 0.421 and 0.477 (Table 2, p. 21) |
 | Raw histogram for heaping | finest granularity of the score, before any formal test | excess mass at round values from rounding or coarse measurement; the density test can pass anyway, so run the donut regardless (Almond et al. 2010; Barreca et al. 2011, 2016) |
 | Measurement error in the score | ask how the score is recorded (rounded spend, self-reported age, noisy tenure) | Dong and Kolesar (2023): ignoring the error still identifies the effect for units whose observed score equals the cutoff, if the observed score classifies treatment correctly and shifts outcome means smoothly; a donut may be needed. If the observed score misclassifies treatment, this skill treats the design as fuzzy in the observed score (our judgment) |
 | Covariate / placebo-outcome balance | fresh MSE-optimal bandwidth PER covariate; RBC p-values; equivalence-test variant to claim balance affirmatively | invalid if the covariate plausibly drives the outcome, and the verdict is to walk away rather than to adjust |
 | Placebo cutoffs | one side of the true cutoff at a time, so treatment effects do not contaminate the placebo | unexplained jump undermines continuity |
-| Donut hole | drop cutoff-adjacent observations, KEEP the original bandwidth | effect rides on the most manipulable observations; the surviving estimate is a different parameter, local to a wider neighborhood, and the write-up describes it as one |
+| Donut hole | drop cutoff-adjacent observations, KEEP the original bandwidth | effect rides on the most manipulable observations; the surviving estimate is a different parameter, local to a wider neighborhood, and the write-up describes it as one. Abadie et al. (2026) widen the bandwidth by the donut radius instead (p. 26; Table 3 note, p. 22). They note that a donut assumes manipulation sits in a narrow, known range (p. 25) |
 | Bandwidth sensitivity | instability at or below chosen h is the warning; failure far above is expected | curvature or manipulation, not a license to cherry-pick |
 | Take-up plot (fuzzy) | before estimation | off-cutoff jumps = soft rule = likely fatal |
 
@@ -82,6 +84,50 @@ polynomial term to BAC to BAC and BAC-squared.
 Multi-cutoff variation; pre-period outcomes; conditional ignorability on covariates
 (Angrist-Rokkanen); derivative-based local extrapolation (Dong-Lewbel). Absent one, the
 methods paragraph says the estimate is local to the cutoff, full stop.
+
+Conditional ignorability has a test (Abadie et al. 2026, pp. 46-50). Regress the outcome on the
+score and the pretreatment covariates by OLS, separately on each side, within a stated distance of
+the cutoff (20 score units in their example). The score slopes should be zero. In their example the
+test fails for 7th graders (math slope 0.022, SE 0.004, below the cutoff). For 9th graders, no slope
+differs significantly from zero (Table 6, p. 50). If the test fails, make no claim away from the cutoff on
+this route.
+
+## Subgroup effects
+
+Interact the score controls with the covariate whenever treatment is interacted with it. In
+Abadie et al. (2026, Table 1, p. 17), the Black-White gap in the effect at cutoff 31 is 9,315
+(SE 4,181) with full interactions and 2,538 (SE 570) when only treatment is interacted. The second
+estimate looks more precise and is biased. rdhte fits the full interaction.
+
+## Several cutoffs or scores
+
+Several cutoffs on one score: stack the samples inside each bandwidth, give each cutoff its own
+score controls, and cluster on the unit when units repeat. Report one pooled instrument beside one
+instrument per cutoff (Abadie et al. 2026, pp. 30-32). In their example for Black
+applicants, one instrument per cutoff gives 9,037 (SE 2,163) and a single pooled instrument gives
+9,391 (2,385). The single-cutoff estimates are 5,525 (2,754) and 15,530 (4,416) (Table 1, p. 17).
+
+Several scores: the local propensity score is the limiting probability of qualifying for a unit
+near the boundary. Keep units whose local propensity score is strictly between 0 and 1. Control
+for the local propensity score with a dummy for each of its values. Add a local quadratic at each
+cutoff, applied only inside that cutoff's bandwidth, so a score with two cutoffs gets two (Abadie
+et al. 2026, pp. 36-38; theory in Abdulkadiroglu et al. 2022). The alternative is a single distance-to-boundary
+score (p. 41). We found no package for the local propensity score, so it is a hand-built 2SLS. A
+marketing case is a tier that requires both a spend level and a visit count.
+
+## Differenced RD
+
+The proposal in Abadie et al. (2026, pp. 24-25) for a manipulated score with panel data: run the
+RD on the change in the outcome from before to after treatment. The assumption is that
+changes in the untreated outcome are continuous at the cutoff, which holds if the manipulation bias
+is stable over time. It cannot be tested directly (p. 24). The partial check
+is that pre-period changes are smooth at the cutoff.
+
+In their union-election example (Table 3, p. 22), the ordinary RD finds a false effect of 0.107
+(SE 0.036) on log payroll before the election. The differenced RD gives -0.007 (0.017) before the
+election and -0.120 (0.027) after it. That is one application. The skill's verdict after a failed
+manipulation test is still bounds or walk away, and a paper that uses this route names it as a
+different design and defends that continuity assumption in text.
 
 ## Power and MDE
 

@@ -44,6 +44,32 @@ Statistics in Medicine 42(24): 4484-4513. Key: `cattaneo2023guide`.
   instrument"; the failed application "does not pass basic RD validation/diagnostic tests, and
   the evidence does not support an RD analysis."
 
+## Abadie, Angrist, Frandsen, and Pischke (2026)
+
+NBER Working Paper 36203, "Doing Regression Discontinuity Designs". Key: `abadie2026doing`. Added
+2026-12-30. Version read: the December 2026 working paper, a draft chapter for a Princeton
+University Press book. It has not been peer-reviewed.
+
+- Role: the applied econometrics treatment of the cases the two sources above cover briefly.
+- Settles: the score controls must be interacted whenever treatment is (pp. 13-16, appendix
+  pp. 52-54); a discrete score gets a manipulation test built for discrete scores (p. 19); stacked
+  cutoffs each get their own controls (pp. 30-31); several scores are handled with a local
+  propensity score (pp. 32-42); covariate-based extrapolation comes with a test (pp. 46-50).
+- Binds when: subgroup effects; a discrete score; tiered or multi-score rules; any claim away from
+  the cutoff.
+- Departures: the skill does not adopt five of its positions. (1) It prefers a local quadratic at
+  the linear-fit bandwidth (p. 8); the skill keeps p = 1 with RBC and runs the quadratic as a
+  check. (2) It differences the outcome when manipulation is stable over time (pp. 24-25); the
+  skill keeps the refusal rule and describes differencing as a separate design. (3) It widens the
+  donut bandwidth by the donut radius (p. 26); the skill keeps the original bandwidth. (4) It
+  treats heaping as usually less serious than manipulation (p. 23); the skill still runs the
+  donut, because heaping biased the birth-weight estimates. (5) It discounts worst-case intervals
+  for a discrete score (p. 29); the skill recommends honest intervals there.
+- Evidence: worked reanalyses, cited theory, and one short derivation in the appendix. It has no
+  simulations.
+- Implement: no package or code ships with it. Calls are in scripts/rdd_template.R and
+  references/details.md.
+
 ## Named dispute the skill carries
 
 Robust bias-corrected inference (this canon) vs honest uniform-in-bias inference
@@ -102,6 +128,14 @@ Added 2026-10-09 from the tier-2 audit pass, each read at its abstract page (Cro
   simulation critique of common RD intervals. Cited in SKILL.md's dispute section only. In v3
   (2026-08-26), rdrobust's RBC intervals undercover in some calibrated designs and at
   n = 500 (Tables 1 and 3).
+
+Added 2026-12-30 through Abadie et al. (2026). Bib records are from Crossref, and we have not read
+these three papers:
+- Frandsen 2017 (`frandsen2017party`): the manipulation test for a discrete score.
+- Angrist and Rokkanen 2015 (`angrist2015wanna`): effects away from the cutoff under conditional
+  ignorability of the score.
+- Abdulkadiroglu, Angrist, Narita, and Pathak 2022 (`abdulkadiroglu2022breaking`): the theory
+  behind the local propensity score.
 
 The recognition table's canonical cases and their keys are in details.md, section "Canonical
 cases and what each teaches".
