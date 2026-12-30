@@ -267,7 +267,7 @@ Rewrite, and count substitutions per file so the user can spot-check:
 
 - `$HOME` and `/Users/<username>/` to a relative path when the target is inside the package, else `<DATA_DIR>/...` with `DATA_DIR` documented in the README.
 - `$HOME/Library/CloudStorage/Dropbox*/Apps/Overleaf/<project>/` to `./`, and the same for every other `Dropbox*` mount on the machine. Code written by any tool that resolved a real path will carry the full `CloudStorage` spelling, so rewrite that form, not just a short one.
-- Cluster paths (`/gpfs/scratch60/<user>/`, `/home/<user>/`) to `<DATA_DIR>/`.
+- Cluster paths (`/gpfs/scratch/<user>/`, `/home/<user>/`) to `<DATA_DIR>/`.
 - Drive-letter absolute paths from a co-author's machine (`^[A-Za-z]:[\\/]`) to the same placeholders. Flag these loudly: they usually mean the co-author's code was never run anywhere else.
 - The local username anywhere it survives the above.
 

@@ -232,4 +232,4 @@ On a 48 GB Apple Silicon machine the set I keep installed is `qwen3.8:27b` for r
 
 ## License and credit
 
-MIT, see [LICENSE](LICENSE). The skills adapt ideas from several public workflows (Pedro Sant'Anna, Scott Cunningham, Chris Blattman, Claes Bäckman, and others); [ATTRIBUTION.md](ATTRIBUTION.md) traces each one and covers the vendored Schibsted Grotesk, Manrope, and JetBrains Mono (all OFL) and MathJax (Apache 2.0) copies.
+MIT, see [LICENSE](LICENSE). The skills and `CLAUDE.md` adapt ideas from several public workflows (Pedro Sant'Anna, Scott Cunningham, Chris Blattman, Claes Bäckman, Lauren Tan (pstack), and others); [ATTRIBUTION.md](ATTRIBUTION.md) traces each one and covers the vendored Schibsted Grotesk, Manrope, and JetBrains Mono (all OFL) and MathJax (Apache 2.0) copies.
