@@ -362,7 +362,7 @@ Write `meta/reproduction_report.md` with one row per result:
 | Section 4.2, sample size | 329 | 328 | `code/01_clean.R:88` | MISMATCH |
 | Figure 2 | | | `code/02_train.py:40` | not re-run (GPU training), drawn from the shipped file |
 
-The statuses are match, mismatch, not re-run, and no source. A mismatch or a result with no source stops the zip until the user decides. Never edit the paper, the code, or a value to make a row match. Report the counts by status, and never call the package reproducible while a row is open. Put the logs from this run in `logs/`, scan the logs and the report again with step 3, then regenerate `meta/manifest.json` and tick `meta/checklist.md`, because step 7 wrote them before this step ran.
+The statuses are match, mismatch, not re-run, and no source. A mismatch or a result with no source stops the zip until the user decides. Never edit the paper, the code, or a value to make a row match. Report the counts by status, and never call the package reproducible while a row is a mismatch or has no source. With rows that were not re-run, say "reproducible except for" and name them. If a tool the scripts need is missing (`Rscript`, for example), those rows are "not re-run" with that reason. Put the logs from this run in `logs/`, repeat the scan in step 3 and the path check in step 4 on the logs and the report, then regenerate `meta/manifest.json` and tick `meta/checklist.md`, because step 7 wrote them before this step ran.
 
 ### 9. Zip
 
