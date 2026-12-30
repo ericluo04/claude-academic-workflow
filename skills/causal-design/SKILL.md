@@ -284,13 +284,13 @@ Every claim traces to references/canon.md; keys live in references/causal.bib.
 
 ## When a method skill declines
 
-A method skill that refuses a design sends it back here with the failed gate named. The gate is
-a pre-trend did fails, a donor pool synthetic-control cannot fit, a density test rdd fails, or
-a first stage iv rejects. The router does not rerun triage from scratch. It moves to the next
-leaf the assignment structure still supports. When no leaf remains, it takes the no-structure exit:
-bounds and sensitivity analysis, or advice against the causal claim. The failed gate goes into
-the write-up as a finding. A decline is a stop point, so the next route goes to the user before any
-code runs.
+A method skill that refuses a design sends it back here with the failed gate named. The gate is a
+pre-trend did fails, a donor pool synthetic-control cannot fit, a manipulation or balance failure
+rdd cannot repair, or a first stage iv rejects. The router does not rerun triage from scratch. It
+moves to the next leaf the assignment structure still supports. When no leaf remains, it takes the
+no-structure exit: bounds and sensitivity analysis, or advice against the causal claim. The failed
+gate goes into the write-up as a finding. A decline is a stop point, so the next route goes to the
+user before any code runs.
 
 ## Handoffs
 

@@ -16,7 +16,7 @@ not load rdmulti, since its section 8 is commented out.
 | rdpower | 3.0 (2026-05-17) | rdpower, rdsampsi, rdmde | `rdpow` is the Stata name only; data = cbind(Y, X) |
 | rdmulti | 2.0.0 (2026-05-17) | rdmc, rdms, rdmcplot | C is an observation-level cutoff vector |
 | binsreg | 2.2 (2026-08-21) | binsreg, binsregselect, binstest: the general binscatter tool (Cattaneo, Crump, Farrell, Feng 2024) | no cutoff argument, so fit each side with subset= or by=; bins are quantile-spaced by default (binspos="qs"); rdplot with its IMSE-optimal bins stays the default RD figure |
-| RDHonest | 1.0.2 (2026-09-15) | RDHonest (sharp and fuzzy honest intervals), RDHonestBME (discrete scores), RDSmoothnessBound | M is the bound on the second derivative; RDSmoothnessBound() estimates a lower bound on it, and RDHonest() uses a rule-of-thumb M when M is omitted (MROT, confirmed in the 1.0.2 CRAN source). The canon's critique aims at these data-driven routes. RDHonestBME implements Kolesar-Rothe 2018 for a discrete score: sharp RD, uniform kernel, bounded misspecification error class |
+| RDHonest | 1.0.3 (2026-11-08) | RDHonest (sharp and fuzzy honest intervals), RDHonestBME (discrete scores), RDSmoothnessBound | M is the bound on the second derivative; RDSmoothnessBound() estimates a lower bound on it, and RDHonest() uses a rule-of-thumb M when M is omitted (MROT, confirmed in the 1.0.2 CRAN source). The canon's critique aims at these data-driven routes. RDHonestBME implements Kolesar-Rothe 2018 for a discrete score: sharp RD, uniform kernel, bounded misspecification error class. State h and order, since the defaults are h = Inf and order = 0 |
 | rdhte | 0.2.0 (2026-05-26) | rdhte: conditional (subgroup) RD effects | fully interacted local linear RD with robust bias-corrected inference for heterogeneity and group-difference tests (Calonico, Cattaneo, Farrell, Palomba, Titiunik) |
 | rd2d | 1.0.0 (2026-05-28) | rd2d: boundary (geographic) RD | estimation and uniform inference along a two-dimensional boundary (Cattaneo, Titiunik, Yu) |
 | rddisttest | not on CRAN; GitHub brighamfrandsen/rddisttest, 0.1.0 | rddisttest(RV, C, K = 0): Frandsen's (2017) manipulation test for a discrete score | last pushed July 2020; source read 2026-12-30, not run by us; K bounds the curvature of the score's distribution |
@@ -39,14 +39,14 @@ our addition and should be labeled as such.
 | Check | Convention | Failure means |
 |---|---|---|
 | Qualitative manipulation account | written before estimation | design suspect regardless of tests |
-| Density test (rddensity, RBC) | own bandwidth; show the plot | sorting (strategic or administrative); explain it, report manipulation-robust bounds (Gerard, Rokkanen, Rothe 2020; R code at github.com/francoisgerard/rdbounds, not on CRAN), or walk away |
-| Binomial count test | small windows; constant assignment probability must be sensible, so keep the window narrow (a trending density fails it mechanically) | same as density; works for discrete scores |
-| Discrete-score manipulation test (Frandsen 2017) | discrete scores; asks whether the count at the cutoff is about one third of the total count at the cutoff and its two neighboring values (Abadie et al. 2026, p. 19, footnote 9) | same as density; also run it by subgroup. In their union-election example, elections under Republican boards give p = 0.004 (McCrary) and 0.034 (Frandsen), while all elections pooled give 0.421 and 0.477 (Table 2, p. 21) |
-| Raw histogram for heaping | finest granularity of the score, before any formal test | excess mass at round values from rounding or coarse measurement; the density test can pass anyway, so run the donut regardless (Almond et al. 2010; Barreca et al. 2011, 2016) |
+| Density test (rddensity, RBC) | continuous scores; own bandwidth; show the plot | sorting (strategic or administrative); explain it, run the differenced RD if its conditions hold, report manipulation-robust bounds (Gerard, Rokkanen, Rothe 2020; R code at github.com/francoisgerard/rdbounds, not on CRAN), or walk away |
+| Binomial count test | small windows; constant assignment probability must be sensible, so keep the window narrow (a trending density fails it mechanically) | the window does not have equal assignment odds; an ordinary slope in the density also makes it reject, so it is no general manipulation test |
+| Discrete-score manipulation test (Frandsen 2017) | discrete scores, in place of rddensity; asks whether the count at the cutoff is about one third of the total count at the cutoff and its two neighboring values (Abadie et al. 2026, p. 19, footnote 9). Base-R call in the template, section 4. It assumes the three counts lie on a line, so a smooth curved density can reject with no manipulation. Before reading a rejection, run the test at values away from the cutoff. If it rejects there too, the density is curved: report rddisttest with a stated K, labeled as our judgment. It needs adjacent score values with no empty neighbor, and it has low power when the whole density steps up at the cutoff, which the histogram shows | same as density; also run it by subgroup. In their union-election example, elections under Republican boards give p = 0.004 (McCrary) and 0.034 (Frandsen), while all elections pooled give 0.421 and 0.477 (Table 2, p. 21) |
+| Raw histogram for heaping | finest granularity of the score, before any formal test | excess mass at round values from rounding or coarse measurement; the density test can pass anyway. Compare covariates and outcomes at heaped and other values inside the bandwidth (Barreca, Lindo, and Waddell 2016; template, section 6). If they differ, drop every heaped value in the bandwidth and re-estimate. If they do not differ, report the comparison. When a heap sits exactly on the cutoff, also run the donut, because the comparison has low power there (our judgment) |
 | Measurement error in the score | ask how the score is recorded (rounded spend, self-reported age, noisy tenure) | Dong and Kolesar (2023): ignoring the error still identifies the effect for units whose observed score equals the cutoff, if the observed score classifies treatment correctly and shifts outcome means smoothly; a donut may be needed. If the observed score misclassifies treatment, this skill treats the design as fuzzy in the observed score (our judgment) |
 | Covariate / placebo-outcome balance | fresh MSE-optimal bandwidth PER covariate; RBC p-values; equivalence-test variant to claim balance affirmatively | invalid if the covariate plausibly drives the outcome, and the verdict is to walk away rather than to adjust |
 | Placebo cutoffs | one side of the true cutoff at a time, so treatment effects do not contaminate the placebo | unexplained jump undermines continuity |
-| Donut hole | drop cutoff-adjacent observations, KEEP the original bandwidth | effect rides on the most manipulable observations; the surviving estimate is a different parameter, local to a wider neighborhood, and the write-up describes it as one. Abadie et al. (2026) widen the bandwidth by the donut radius instead (p. 26; Table 3 note, p. 22). They note that a donut assumes manipulation sits in a narrow, known range (p. 25) |
+| Donut hole | drop cutoff-adjacent observations, and widen the bandwidth by the donut radius (Abadie et al. 2026, p. 26; Table 3 note, p. 22). Justify the radius | effect rides on the most manipulable observations; the surviving estimate is a different parameter, local to a wider neighborhood, and the write-up describes it as one. Noack and Rothe (2023, Remark 1) show that the MSE-optimal bandwidth rises with the radius. A donut assumes manipulation sits in a narrow, known range (Abadie et al. 2026, p. 25) |
 | Bandwidth sensitivity | instability at or below chosen h is the warning; failure far above is expected | curvature or manipulation, not a license to cherry-pick |
 | Take-up plot (fuzzy) | before estimation | off-cutoff jumps = soft rule = likely fatal |
 
@@ -62,13 +62,34 @@ contradiction (ART: 121 vs 2,593 observations).
 
 ## Discrete scores
 
-Roughly 30 or fewer distinct values: treat as discrete. Local randomization applies as-is; RD
-plots need no binning (plot mass-point means); continuity methods extrapolate from the nearest
-mass points and their effective N is the number of mass points. For honest continuity-based
-inference in that case, RDHonestBME() implements Kolesar-Rothe 2018 (sharp RD only, uniform
-kernel). A fuzzy design with a discrete score goes to local randomization or to Noack and Rothe
-(2024). Marketing norm, not exception: weeks of tenure, order counts, months
-since signup, integer spend tiers.
+Marketing norm: weeks of tenure, order counts, months since signup, integer spend tiers. Steps:
+
+1. Plot the mean at every score value with no fitted line.
+2. Count the distinct values on each side inside the linear-fit bandwidth.
+3. If each side has at least five, report the default estimate (Conventional row of the p = 2 fit,
+   heteroskedasticity-robust variance). Show the linear, quadratic, and cubic fits at the same
+   bandwidth beside it (Abadie et al. 2026, Table 4, p. 28).
+4. If the orders disagree in sign or conclusion, say so and add RDHonest over a stated range of M.
+5. If a side has fewer than five, or rdrobust stops with an error, lead with local randomization
+   and RDHonest. Show the polynomial orders as description only.
+6. Never cluster on the score.
+
+The number five is our judgment: a cubic needs four values per side, and five leaves one spare. It
+replaces the older rule that sent every score with about 30 or fewer distinct values to local
+randomization.
+
+What the evidence says (Kolesar and Rothe 2018, read as arXiv v4, so pages are not the journal's).
+In their Table 1 (p. 9) the quadratic with robust standard errors covers 92 to 96 percent at every
+window and sample size. That design uses fixed windows and a uniform kernel, and the authors say
+that the quadratic is almost correctly specified in it. A linear fit over the full range can cover 0
+percent. In their Table S6, a linear fit with five values per side and 10,000 observations also
+covers 0 percent with robust errors, and the bounded-second-derivative intervals that RDHonest()
+computes cover 98 percent. For a score with many values they advise a smaller bandwidth with
+ordinary robust errors (p. 31). Worst-case intervals are needed when the bandwidth cannot shrink.
+RDHonestBME() fits sharp designs only, its intervals can be very long, and in their Table S6 it
+covers 5.9 percent with five values per side and 10,000 observations. The authors advise it only for
+few values with many observations at each (p. 24). For a fuzzy design use RDHonest(y | d ~ x) or
+Noack and Rothe (2024).
 
 ## Polynomial order: the Mixtape numbers
 
@@ -89,8 +110,8 @@ Conditional ignorability has a test (Abadie et al. 2026, pp. 46-50). Regress the
 score and the pretreatment covariates by OLS, separately on each side, within a stated distance of
 the cutoff (20 score units in their example). The score slopes should be zero. In their example the
 test fails for 7th graders (math slope 0.022, SE 0.004, below the cutoff). For 9th graders, no slope
-differs significantly from zero (Table 6, p. 50). If the test fails, make no claim away from the cutoff on
-this route.
+differs significantly from zero (Table 6, p. 50). If the test fails, make no claim away from the
+cutoff on this route.
 
 ## Subgroup effects
 
@@ -107,27 +128,47 @@ instrument per cutoff (Abadie et al. 2026, pp. 30-32). In their example for Blac
 applicants, one instrument per cutoff gives 9,037 (SE 2,163) and a single pooled instrument gives
 9,391 (2,385). The single-cutoff estimates are 5,525 (2,754) and 15,530 (4,416) (Table 1, p. 17).
 
-Several scores: the local propensity score is the limiting probability of qualifying for a unit
-near the boundary. Keep units whose local propensity score is strictly between 0 and 1. Control
-for the local propensity score with a dummy for each of its values. Add a local quadratic at each
-cutoff, applied only inside that cutoff's bandwidth, so a score with two cutoffs gets two (Abadie
-et al. 2026, pp. 36-38; theory in Abdulkadiroglu et al. 2022). The alternative is a single distance-to-boundary
-score (p. 41). We found no package for the local propensity score, so it is a hand-built 2SLS. A
-marketing case is a tier that requires both a spend level and a visit count.
+Several scores: the local propensity score is the limiting probability of qualifying for a unit near
+the boundary. Keep units whose local propensity score is strictly between 0 and 1. Control for the
+local propensity score with a dummy for each of its values. Add a local quadratic at each cutoff,
+applied only inside that cutoff's bandwidth, so a score with two cutoffs gets two (Abadie et al.
+2026, pp. 36-38; theory in Abdulkadiroglu et al. 2022). The alternative is a single
+distance-to-boundary score (p. 41). We found no package for the local propensity score, so it is a
+hand-built 2SLS. A marketing case is a tier that requires both a spend level and a visit count.
 
 ## Differenced RD
 
-The proposal in Abadie et al. (2026, pp. 24-25) for a manipulated score with panel data: run the
-RD on the change in the outcome from before to after treatment. The assumption is that
-changes in the untreated outcome are continuous at the cutoff, which holds if the manipulation bias
-is stable over time. It cannot be tested directly (p. 24). The partial check
-is that pre-period changes are smooth at the cutoff.
+For a manipulated score with panel data, run the RD on the change in the outcome from before to after
+treatment (Abadie et al. 2026, pp. 24-25). The assumption is that changes in the untreated outcome
+are continuous at the cutoff, which holds if the manipulation bias is stable over time. It cannot be
+tested directly (p. 24). The estimand is the effect for units observed just above the cutoff,
+including the units that sorted there (our derivation). Say so in the write-up.
 
-In their union-election example (Table 3, p. 22), the ordinary RD finds a false effect of 0.107
-(SE 0.036) on log payroll before the election. The differenced RD gives -0.007 (0.017) before the
-election and -0.120 (0.027) after it. That is one application. The skill's verdict after a failed
-manipulation test is still bounds or walk away, and a paper that uses this route names it as a
-different design and defends that continuity assumption in text.
+Conditions, all required:
+1. The same units are observed after treatment and in at least two periods before it.
+2. Each unit has one fixed score. If the score is measured again each period, composition bias enters
+   and the tests in Leventer and Nevo (2024) are needed.
+3. No unit is treated in the pre-period, and units do not react in advance.
+4. No other policy starts at the cutoff between the two periods.
+5. The paper argues that units did not sort on their expected change in the outcome.
+6. The pre-period outcome is measured before the window that sets the score, and it is no part of the
+   score. If the pre-period outcome is the score, the differenced RD equals the ordinary RD and removes
+   no bias.
+
+Report:
+1. The failed manipulation test and the ordinary RD on the pre-period level.
+2. The differenced RD on pre-period changes, over the same time span as the main change if possible.
+3. The jump in each pre-period, with a test that the jumps are equal (Picchetti et al. 2024, p. 13).
+4. The ordinary RD on fixed covariates, to show how the sorted units differ, and the differenced RD
+   across bandwidths.
+5. A sentence stating that the pre-period check cannot detect sorting on the post-period change.
+
+In the union-election example of Abadie et al. (Table 3, p. 22), the ordinary RD finds a false effect
+of 0.107 (SE 0.036) on log payroll before the election. The differenced RD gives -0.007 (0.017)
+before the election and -0.120 (0.027) after it. The formal support for the manipulation case is thin:
+that application, and Butts (2023, Theorem 2) for geographic borders. Say so in the write-up. A
+marketing case is a spend tier that customers buy their way into. Take pre-period spending from months
+before the qualifying window, never from the qualifying window itself.
 
 ## Power and MDE
 
@@ -178,11 +219,11 @@ causal.bib 2026-08-26) follow each venue in parentheses.
   approvals, fraud review. Human overrides make these fuzzy; the ITT-vs-complier distinction
   and in-bandwidth F carry over directly.
 - Sharp tenure/calendar rules: trial expiry, promotional-rate rolloffs at month 12, student
-  discounts, anniversary-based status expiry. Discrete running variables, so the
-  local-randomization branch leads.
+  discounts, anniversary-based status expiry. Discrete running variables, so count the values inside
+  the bandwidth. With five or more per side, the continuity framework leads.
 - Threshold designs with self-influenced scores: spend-based loyalty tiers, follower-count
-  monetization bars. Manipulation is live (customers time purchases); density, binomial, and
-  donut tests carry more weight here than in medicine.
+  monetization bars. Manipulation is live (customers time purchases); the manipulation test, the
+  heaping check, and the donut carry more weight here than in medicine.
 - Compound treatment at one threshold: a spend value that switches on free shipping, a status
   badge, and a lifecycle email is three treatments at one cutoff, and the RD identifies the
   bundle. Enumerate what fires at that value before writing the design down, then either name
