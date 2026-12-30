@@ -34,7 +34,7 @@ Then read [SETUP.md](SETUP.md): it names every path and helper the skills assume
 | `council` | Spawns five independent critic subagents in parallel on any target, then a synthesis pass that ranks findings by how much of the argument rests on them. |
 | `review-paper` | Runs a simulated referee review of your own draft with six agents in parallel, triaged CRITICAL/MAJOR/MINOR against a named target journal. See the [note of caution](#a-note-of-caution-on-reviewing) below. |
 | `referee-response` | Drafts an R&R response letter where every claimed change is located and read in the manuscript before a location pin is written. |
-| `replication-package` | Assembles a journal-ready replication archive and scans it for secrets, PII, and absolute local paths first. |
+| `replication-package` | Assembles a journal-ready replication archive. Before the zip is built, it scans for secrets, PII, and absolute local paths, and re-runs the package to check every reported number and figure. |
 | `compile-latex` | Compiles with latexmk, auto-detects the engine and bib backend, and emits a ranked error report with file:line attribution. Its `--figures` pass rasterizes each TikZ figure, has the `tikz-reviewer` agent look at the image, and iterates until approved. |
 | `research-talk` | Authors a Quarto reveal.js deck for a seminar, conference talk, or job talk: assertion titles, staged reveals, a deep appendix for questions. See the [example decks](#quarto-for-slides) below. |
 | `teaching-lecture` | Authors classroom lecture decks built for engagement: worked examples, discussion prompts, checks for understanding, projector-sized figures. |
@@ -233,4 +233,4 @@ On a 48 GB Apple Silicon machine the set I keep installed is `qwen3.8:27b` for r
 
 ## License and credit
 
-MIT, see [LICENSE](LICENSE). The skills and `CLAUDE.md` adapt ideas from several public workflows (Pedro Sant'Anna, Scott Cunningham, Chris Blattman, Claes Bäckman, Lauren Tan (pstack), and others); [ATTRIBUTION.md](ATTRIBUTION.md) traces each one and covers the vendored Schibsted Grotesk, Manrope, and JetBrains Mono (all OFL) and MathJax (Apache 2.0) copies.
+MIT, see [LICENSE](LICENSE). The skills and `CLAUDE.md` adapt ideas from several public workflows (Pedro Sant'Anna, Scott Cunningham, Chris Blattman, Claes Bäckman, Lauren Tan (pstack), Matt Pocock, and others); [ATTRIBUTION.md](ATTRIBUTION.md) traces each one and covers the vendored Schibsted Grotesk, Manrope, and JetBrains Mono (all OFL) and MathJax (Apache 2.0) copies.
