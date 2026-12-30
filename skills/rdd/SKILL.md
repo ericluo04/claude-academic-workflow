@@ -8,8 +8,10 @@ description: Design, estimate, validate, and write up a regression discontinuity
 An opinionated RD workflow grounded in a read canon (references/canon.md):
 the Cattaneo-Titiunik Annual Review of Economics survey and its applied companion,
 the Cattaneo-Keele-Titiunik guide, which includes a real failed design this skill uses as its
-refusal template. Deliverable: the recommendation with its citation, the R estimation and
-diagnostics code, and a methods paragraph. The skill stops at the four stop points in
+refusal template. A third source, the Abadie-Angrist-Frandsen-Pischke chapter (NBER w36203, added
+2026-12-30), covers subgroup interactions, manipulation tests for discrete scores, designs with
+several cutoffs or scores, and extrapolation. Deliverable: the recommendation with its citation,
+the R estimation and diagnostics code, and a methods paragraph. The skill stops at the four stop points in
 ../causal-design/references/shared-rules.md (section "Stop points") and puts each choice to the user.
 
 Current as of 2026-10-09; refresh per shared-rules (../causal-design/references/shared-rules.md,
@@ -140,7 +142,12 @@ Hard rules from the review, stated as prohibitions because that is how it states
   also grows with p, so the p = 2 check runs on a wider window and a different effective sample.
   When p = 2 moves the estimate, check the window. The Mixtape's numbers for both points
   (Tables 6.1 and 6.8) are in references/details.md, section "Polynomial order: the Mixtape
-  numbers".
+  numbers". Abadie, Angrist, Frandsen, and Pischke (2026, p. 8) prefer a local quadratic for the
+  estimate itself, fit at the bandwidth that is MSE-optimal for the linear fit (footnote 4,
+  p. 10). They support it with citations and show no coverage evidence of their own, so p = 1
+  with RBC stays the default here and their fit is a named check. Their fit differs from the
+  p = 2 check above, which selects its own bandwidth. The call is in scripts/rdd_template.R,
+  section 2.
 - Covariates are for precision only (Calonico, Cattaneo, Farrell, and Titiunik 2019); they
   cannot restore identification of the canonical RD parameter, and adjusting an invalid design
   changes the parameter rather than rescuing it. The point estimate should barely move when
@@ -184,7 +191,10 @@ Run them in this order. Each check's bandwidth convention and what its failure m
 references/details.md, section "Falsification checklist with per-check conventions".
 
 1. Qualitative manipulation account.
-2. Density continuity test (rddensity) plus the exact binomial count test. When a density jump
+2. Density continuity test (rddensity) plus the exact binomial count test. With a discrete
+   score, add Frandsen's (2017) test, which Abadie et al. (2026, p. 19) recommend there. Run the
+   tests within the subgroups where sorting is plausible as well as on the pooled sample, since
+   pooling can hide it (references/details.md). When a density jump
    cannot be explained, report the manipulation-robust bounds of Gerard, Rokkanen, and Rothe
    (2020) or walk away.
 3. Heaping: the raw histogram of the score.
@@ -193,6 +203,13 @@ references/details.md, section "Falsification checklist with per-check conventio
 5. Placebo cutoffs.
 6. Donut hole.
 7. Bandwidth and window sensitivity.
+
+Abadie et al. (2026, pp. 24-25) propose a way to continue after a manipulation failure when panel
+data exist: run the RD on the change in the outcome. It assumes that changes in
+untreated potential outcomes are continuous at the cutoff, which they say cannot be tested (p. 24),
+and they show it in one application. This route does not lift the refusal rule. If the user wants
+to pursue it, present it as a different design with its own assumption (references/details.md,
+section "Differenced RD").
 
 When a null matters, report minimum detectable effects (rdpower), never ex-post power from the
 observed effect.
@@ -223,13 +240,21 @@ calibrated designs and at n = 500 (Tables 1 and 3).
 
 - Kink designs: same machinery on first derivatives; identification is more delicate.
 - Multiple cutoffs or scores (tiered loyalty programs): cutoff-specific effects or
-  normalize-and-pool (rdmulti), with the pooled estimand's interpretation checked.
+  normalize-and-pool (rdmulti), with the pooled estimand's interpretation checked. When you
+  stack the cutoffs in one regression, give each cutoff its own score controls and cluster on the
+  unit if units repeat (Abadie et al. 2026, pp. 30-31). With several scores (a tier that needs
+  spend and visits), they control for the local propensity score
+  (references/details.md, section "Several cutoffs or scores").
 - Geographic or boundary RD (DMA advertising borders): rd2d (Cattaneo, Titiunik, and Yu 2025)
   estimates effects along the boundary from each unit's two-dimensional location, with uniform
   inference over boundary points.
 - Heterogeneity (subgroup effects at the cutoff): rdhte (Calonico, Cattaneo, Farrell, Palomba,
   and Titiunik 2025) fits a fully interacted local linear model with robust bias-corrected
-  inference and tests group differences, where applied work has used ad hoc approaches.
+  inference and tests group differences, where applied work has used ad hoc approaches. Never
+  interact treatment with a covariate while leaving the score controls uninteracted: that biases
+  the subgroup effects (Abadie et al. 2026, pp. 13-16). With few groups, estimate each group
+  separately. The size of the error in their example is in references/details.md, section
+  "Subgroup effects".
 - Repeated thresholds (monthly tier evaluations, where a unit can cross the cutoff many times):
   a static RD misreads the long-run effect. Hsu and Shen (2024) give identification and
   inference for dynamic RD under heterogeneous effects.
@@ -257,7 +282,9 @@ rdrandinf(y, x, cutoff = cutoff, wl = w$w_left, wr = w$w_right)
 ```
 
 Four figures carry a credible RD: the density of the score, take-up against the score, covariate
-balance, and the outcome in bin means. If you cannot see the effect in the bin means you are
+balance, and the outcome in bin means. Draw the bin means first with no fitted line, because a
+fitted curve can suggest a break that is not there (Abadie et al. 2026, p. 5), and never let a bin
+straddle the cutoff. If you cannot see the effect in the bin means you are
 underpowered or it is not there. Report the estimate against the mean of the dependent variable,
 so a small coefficient on a large base reads as a precise null (0.6 points on an 84.6 percent
 base, in the Mixtape's balance table, online ch. 6 sec. 6.6, Table 6.6).
