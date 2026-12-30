@@ -39,6 +39,7 @@ Then read [SETUP.md](SETUP.md): it names every path and helper the skills assume
 | `research-talk` | Authors a Quarto reveal.js deck for a seminar, conference talk, or job talk: assertion titles, staged reveals, a deep appendix for questions. See the [example decks](#quarto-for-slides) below. |
 | `teaching-lecture` | Authors classroom lecture decks built for engagement: worked examples, discussion prompts, checks for understanding, projector-sized figures. |
 | `slide-review` | Renders a deck, screenshots every slide in a real browser, and reviews the pictures for overflow, contrast, broken figures, and a weak argument. |
+| `visual-deslop` | Finds and removes the habits that make a page, deck, dashboard, or figure look AI-generated (boxes in boxes, default fonts, too many type sizes, decorative color). It counts them with a script, reports, and waits for your go-ahead before it edits. |
 | `course-site` | Builds the semester course website the lecture decks hang off, and publishes it to GitHub Pages. |
 
 `agents/tikz-reviewer.md` is the adversarial visual critic the `compile-latex --figures` loop calls. `slide-tooling/` holds the machinery the slide skills share: the staging filter, the fit and staging gates, the offline checker, two deck formats (Editorial for talks, Dark lab for lectures), and vendored MathJax and webfonts; its README documents all of it.

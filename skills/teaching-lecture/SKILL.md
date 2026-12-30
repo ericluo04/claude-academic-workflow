@@ -460,7 +460,9 @@ under it.
 
 To look at slides rather than measure them, use decktape and `pdfread.py` per
 the README ("Looking at a rendered deck"), or Read the exported PDF with a
-`pages` range.
+`pages` range. Check them against
+`~/.claude/skills/visual-deslop/references/slides.md`, the short list of looks
+that make a deck seem AI-generated. Read it before the first slide body too.
 
 ## Course site and handout
 

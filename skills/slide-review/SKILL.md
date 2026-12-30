@@ -356,6 +356,7 @@ slide:
 SKILL="$HOME/.claude/skills/slide-review"
 node "$SKILL/scripts/capture.mjs" deck.html "$RUN"                          # probe.json + shots/
 node "$SKILL/scripts/capture.mjs" deck.html "$RUN" --slides=1,3-5 --no-probe  # a subset, shots only
+node "$HOME/.claude/skills/visual-deslop/scripts/measure.mjs" deck.html > "$RUN/deslop.txt"  # counts of AI-looking habits, for the layout lens
 ```
 
 Verified output on the public example talk deck, 26 slides in six seconds:
@@ -494,8 +495,8 @@ not reported, and a finding that survives names its crop file next to its eviden
 The lenses: layout, argument, and copy on every deck, pedagogy on a lecture only. The prompts, the
 settled-decisions paragraph that opens each of them, and the reply contract are in
 `references/reviewer-prompts.md`; send them as written. The density calibration and the settled
-decisions they encode are `style/house.md`. Inputs per lens: layout gets all PNGs plus `fit.json`
-and `probe.json`; argument gets all PNGs plus the ordered title list and `--goal` if provided;
+decisions they encode are `style/house.md`. Inputs per lens: layout gets all PNGs plus `fit.json`,
+`probe.json`, and `deslop.txt`; argument gets all PNGs plus the ordered title list and `--goal` if provided;
 pedagogy gets all PNGs; copy gets all PNGs plus the `.qmd` source path so fixes can be exact. Every
 reviewer replies in the numbered contract, or `NONE` at its severity floor.
 
