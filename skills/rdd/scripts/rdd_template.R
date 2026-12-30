@@ -164,8 +164,13 @@ if (DISCRETE) {
 # shrinks the window). R = running variable, X = covariate matrix.
 w <- rdwinselect(R = x, X = Z, cutoff = CUT, reps = 1000, seed = 50, wmasspoints = DISCRETE)
 # Fisherian inference in the selected window (exact under the sharp null):
-ri <- rdrandinf(Y = y, R = x, cutoff = CUT, wl = w$w_left, wr = w$w_right,
-                reps = 1000, seed = 50)
+# rdwinselect returns NA limits when the smallest window fails covariate balance.
+if (is.na(w$w_left)) {
+  message("Smallest window fails covariate balance; rdrandinf skipped. See the rdwinselect output.")
+} else {
+  ri <- rdrandinf(Y = y, R = x, cutoff = CUT, wl = w$w_left, wr = w$w_right,
+                  reps = 1000, seed = 50)
+}
 # Fuzzy local randomization. fuzzy = list(treatment, statistic). The default statistic
 # "ar" (Anderson-Rubin) is the weak-first-stage-robust one; "tsls" relies on a
 # large-sample approximation, so the exact-under-the-sharp-null framing does not carry over.
@@ -213,8 +218,10 @@ do.call(rbind, lapply(c(0.5, 0.75, 1, 1.25, 1.5), function(k) rd_lqr(y, x, c = C
 # h and b = h match the default estimate; the rdpower default would describe the local linear test.
 pow <- rdpower(data = cbind(y, x), cutoff = CUT, tau = 5, h = h, b = h)   # tau in outcome units
 summary(pow)
-mde <- rdmde(data = cbind(y, x), cutoff = CUT, h = h, b = h)
-summary(mde)
+# MDE at 80 percent power for a two-sided 5 percent test of the default estimate. Do not call
+# rdmde(h = h, b = h): in rdpower 3.0 its solver can loop forever (15 of 120 simulated samples).
+mde <- (qnorm(.975) + qnorm(.8)) * fit$se
+mde
 # Ex-ante design: rdsampsi(data = cbind(y, x), cutoff = CUT, tau = 5)
 
 ## ---- 8. Multiple cutoffs (tiered programs) ----------------------------------
